@@ -517,9 +517,10 @@ class MainActivity : Activity() {
             return
         }
         runCatching {
-            val sender = MediaStore.createDeleteRequest(contentResolver, listOf(file.uri))
-            @Suppress("DEPRECATION")
-            startIntentSenderForResult(sender, requestDeleteFile, null, 0, 0, 0, 0)
+            // SDK 35: createDeleteRequest returns a PendingIntent whose send()
+            // launches Android's own delete-confirmation dialog.
+            val pending = MediaStore.createDeleteRequest(contentResolver, listOf(file.uri))
+            pending.send()
         }.onFailure {
             Toast.makeText(
                 this,
