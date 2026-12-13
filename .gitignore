@@ -8,3 +8,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 *.apk
+*.p12
+*.keystore
+.keystore-passwords.txt
+keystore.properties

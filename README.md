@@ -87,15 +87,23 @@ The APK is built by GitHub Actions (`.github/workflows/build-apk.yml`) on
 every push to `main`:
 
 ```bash
-gradle assembleDebug --no-daemon
-# APK: app/build/outputs/apk/debug/app-debug.apk
+gradle assembleRelease --no-daemon   # signed when KEYSTORE_* env vars are set (CI secrets)
+# APK: app/build/outputs/apk/release/app-release.apk
 ```
 
 Requirements: JDK 17, Gradle 8.9, Android SDK 35. Min Android 8.0 (API 26),
 target Android 15 (API 35).
 
-Debug builds are signed with the CI runner's ephemeral debug key, so if
-installing an update says the signature conflicts, uninstall the old copy first.
+Release builds are signed with a **stable keystore** kept in GitHub Secrets
+(`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), so
+updates install over previous versions. Older builds (≤2.0) used ephemeral CI
+debug keys — if Android rejects an update with a signature error for those,
+uninstall the old app once and install the new one; every build from 2.1 on
+uses the stable key.
+
+The keystore file itself (`phone-optimizer-release.p12`) and its passwords
+live only on the developer's phone and in GitHub Secrets — never in this repo
+(see `.gitignore`).
 
 ## Project layout
 
