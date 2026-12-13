@@ -63,7 +63,7 @@ gradle assembleDebug --no-daemon
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Requirements: JDK 17, Gradle 8.7, Android SDK 35. Min Android 8.0 (API 26),
+Requirements: JDK 17, Gradle 8.9, Android SDK 35. Min Android 8.0 (API 26),
 target Android 15 (API 35).
 
 Debug builds are signed with the CI runner's ephemeral debug key, so if
