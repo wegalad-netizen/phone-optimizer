@@ -12,7 +12,6 @@ import android.os.Build
 import android.os.Environment
 import android.os.Process
 import android.os.StatFs
-import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.provider.Settings
 import java.io.File
@@ -158,7 +157,6 @@ object Optimizer {
             ?: return emptyList()
         val pm = context.packageManager
         val installed = runCatching { pm.getInstalledApplications(0) }.getOrDefault(emptyList())
-        val now = SystemClock.elapsedRealtime()
         val results = mutableListOf<CacheApp>()
         for (appInfo in installed) {
             if (appInfo.packageName == context.packageName) continue
@@ -167,7 +165,6 @@ object Optimizer {
                 val stats = ssm.queryStatsForUid(
                     StorageManager.UUID_DEFAULT,
                     appInfo.uid,
-                    now,
                 )
                 if (stats.cacheBytes <= 0) continue
                 results.add(
@@ -335,7 +332,7 @@ object Optimizer {
 
     private fun externalCacheDirs(context: Context): List<File> {
         val dirs = mutableListOf<File>()
-        runCatching { context.getExternalCacheDirs(null) }
+        runCatching { context.externalCacheDirs }
             .getOrNull()
             ?.forEach { if (it != null) dirs.add(it) }
         runCatching { context.externalCacheDir }.getOrNull()?.let { dirs.add(it) }
