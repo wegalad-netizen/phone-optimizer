@@ -19,6 +19,31 @@ cache are going, and helps you free them up with a one-tap boost.
 - **Running now / Recently used** — processes Android reports, plus recently
   used apps from `UsageStatsManager` (also needs Usage Access).
 
+## v2.0 additions
+
+- **Daily auto-boost** — schedules a `JobScheduler` periodic job that runs the
+  same boost about once a day in the background (Android schedules periodic
+  jobs flexibly, not at an exact time). Survives reboot; turn it off any time.
+- **Battery card** — level, charging state, saver on/off, health, temperature
+  and voltage, plus the user apps exempt from battery optimization
+  ("Unrestricted"); tap one to set it back to Optimized.
+- **Animation speed** — shows window/transition/animator scales and offers
+  0.5x / Off / 1x buttons. These only write directly if
+  `WRITE_SECURE_SETTINGS` was granted via ADB (below); otherwise the app opens
+  Developer options so you can set the scales yourself.
+- **Largest apps (total size)** — app + data + cache footprint ranking.
+- **Large files cleaner** — lists files ≥ 50 MB visible via `MediaStore`
+  (needs media access, requested at runtime) with a Delete button per file.
+  Deletion always goes through Android's own confirmation dialog.
+- **Screen time today** — per-app foreground time for today (`UsageStatsManager`
+  daily interval).
+
+Optional one-time ADB grant for direct animation control:
+
+```bash
+adb shell pm grant com.blacksite.phoneoptimizer android.permission.WRITE_SECURE_SETTINGS
+```
+
 ## Honest limits (no root)
 
 Android intentionally does **not** let a normal app:
@@ -49,7 +74,10 @@ don't get the per-app cache ranking.
 | Permission | Why |
 |---|---|
 | `KILL_BACKGROUND_PROCESSES` | One-tap boost asks Android to stop background apps |
-| `PACKAGE_USAGE_STATS` | Per-app cache sizes + recently used apps (user-granted) |
+| `PACKAGE_USAGE_STATS` | Per-app cache sizes, largest apps, screen time (user-granted) |
+| `WRITE_SECURE_SETTINGS` | Optional animation-speed control (only if you grant it via ADB) |
+| `RECEIVE_BOOT_COMPLETED` | Keeps the daily auto-boost job scheduled after reboot |
+| `READ_MEDIA_IMAGES/VIDEO/AUDIO` | Optional large-files scan (runtime permission, Android 13+) |
 
 No internet permission, no ads, no tracking.
 
@@ -75,4 +103,6 @@ installing an update says the signature conflicts, uninstall the old copy first.
 app/src/main/java/com/blacksite/phoneoptimizer/
   MainActivity.kt   # UI (framework views, dark theme, no dependencies)
   Optimizer.kt      # RAM/storage stats, cache ranking, boost, junk cleaning
+  Features.kt       # v2: battery, largest apps, screen time, animations,
+                    #     large files, daily auto-boost job
 ```
